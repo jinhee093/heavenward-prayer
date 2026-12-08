@@ -1,0 +1,7 @@
+import { redirect } from 'next/navigation';
+import { isConfigured, supabaseServer } from '@/lib/supabase';
+import { signOut } from '../login/actions';
+export default async function Churches(){
+ if(!isConfigured())redirect('/login?error=configuration');const client=await supabaseServer();const {data:u}=await client.auth.getUser();if(!u.user)redirect('/login');const {data:members}=await client.from('church_members').select('id,church_id,nickname,status,churches(name,slug)').eq('user_id',u.user.id);
+ return <main className="content" style={{maxWidth:760}}><div className="brand"><span className="brand-icon">✝</span>하늘빛</div><h1>우리 교회</h1><p className="muted">다른 교회에 참여하려면 해당 교회에서 안내한 QR을 스캔하세요.</p><div className="list">{(members??[]).map(m=>{const church=Array.isArray(m.churches)?m.churches[0]:m.churches;return <div className="card" key={String(m.id)}><h3>{church?.name??'교회 참여'}</h3><p>{String(m.nickname)} · {m.status==='approved'?'참여 가능':m.status==='pending'?'참여 대기':'접근 제한'}</p>{m.status==='approved'&&church?.slug&&<a className="button" href={`/church/${church.slug}`}>교회 입장</a>}</div>})}</div>{!u.user.is_anonymous&&<p><a href="/platform/churches">플랫폼 관리자</a></p>}{u.user.is_anonymous&&<div className="notice">간편 참여 기록은 현재 브라우저에 연결되어 있습니다. 로그아웃하면 동일한 기록으로 다시 참여하기 어려울 수 있습니다.</div>}<form action={signOut} style={{marginTop:15}}><button className="button ghost">로그아웃</button></form></main>;
+}
