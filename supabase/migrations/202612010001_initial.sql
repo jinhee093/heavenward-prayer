@@ -110,7 +110,7 @@ create policy sermon_tags_admin on sermon_topic_tags for all to authenticated us
 create policy audit_admin on audit_events for select to authenticated using(is_church_admin(church_id));
 
 -- 가입은 만료형 초대 코드로만 요청하며 승인은 관리자가 수행한다.
-create function public.request_join(invite_code text, chosen_name text) returns uuid language plpgsql security definer set search_path=public,extensions,pg_temp as $ declare inv church_invites%rowtype; mid uuid; begin
+create function public.request_join(invite_code text, chosen_name text) returns uuid language plpgsql security definer set search_path=public,extensions,pg_temp as $$ declare inv church_invites%rowtype; mid uuid; begin
   if auth.uid() is null or length(trim(chosen_name)) not between 1 and 40 then raise exception 'invalid request'; end if;
   select * into inv from church_invites where code_hash=encode(digest(invite_code,'sha256'),'hex') and expires_at>now() and remaining_uses>0 for update;
   if not found then raise exception 'invalid or expired invitation'; end if;
