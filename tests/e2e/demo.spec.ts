@@ -3,4 +3,21 @@ test.beforeEach(async({page})=>{await page.goto('/');await page.getByLabel('닉�
 test('체험 화면의 핵심 기능과 반응형 이동',async({page})=>{await expect(page.getByText('체험 모드 · 가상 데이터')).toBeVisible();await page.getByRole('button',{name:'오늘의 미션 시작'}).click();await expect(page.getByText('오늘의 참여')).toBeVisible();await page.getByRole('button',{name:'참여',exact:true}).first().click();await expect(page.getByRole('button',{name:'완료 ✓'})).toBeVisible();await page.getByRole('button',{name:/랭킹/}).filter({visible:true}).first().click();await expect(page.getByText('빛을 향한 여정')).toBeVisible();});
 test('기도 일지 추천은 공식 성경 참조를 제공',async({page})=>{await page.getByRole('button',{name:/기도 일지/}).filter({visible:true}).first().click();await page.getByRole('button',{name:'새 일지 작성'}).click();await page.getByLabel('기도 내용').fill('진로가 걱정되어 평안을 위해 기도합니다');await page.getByRole('button',{name:'✦ 관련 말씀 추천'}).click();await expect(page.getByText('빌립보서 4:6–7')).toBeVisible();await expect(page.getByRole('link',{name:'성경 자세히 보기'})).toHaveAttribute('href','https://bible.bskorea.or.kr/');});
 
-test('팀·개인 시상 통계와 엑셀 파일',async({page})=>{await page.getByRole('button',{name:'하늘 랭킹 보기'}).click();await page.getByLabel('집계 단위').selectOption('month');await expect(page.getByRole('heading',{name:'팀 순위',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'개인 순위',exact:true})).toBeVisible();const download = page.waitForEvent('download');await page.getByRole('button',{name:'엑셀 다운로드'}).click();expect((await download).suggestedFilename()).toContain('.xlsx');});
+test('팀·개인 시상 통계와 엑셀 파일',async({page})=>{await page.getByRole('button',{name:'하늘 랭킹 보기'}).click();await page.getByLabel('시작일').fill('2026-12-01');await page.getByLabel('종료일').fill('2026-12-31');await page.getByRole('button',{name:'조회',exact:true}).click();await expect(page.getByRole('heading',{name:'팀 순위',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'개인 순위',exact:true})).toBeVisible();const download = page.waitForEvent('download');await page.getByRole('button',{name:'엑셀 다운로드'}).click();expect((await download).suggestedFilename()).toContain('.xlsx');});
+
+test('도움말과 날짜별 누적 점수 상세를 연다', async ({page}, testInfo) => {
+  await page.getByRole('button',{name:'사용 안내'}).click();
+  await expect(page.getByRole('dialog',{name:'하늘빛 사용 안내'})).toBeVisible();
+  await page.getByRole('button',{name:'닫기',exact:true}).click();
+  await page.getByRole('button',{name:'하늘 랭킹 보기'}).click();
+  const end = await page.getByLabel('종료일').inputValue();
+  await page.getByLabel('시작일').fill(end);
+  await page.getByRole('button',{name:'조회',exact:true}).click();
+  const point = page.getByRole('button',{name:/당일 .*점, 누적 .*점/});
+  if (testInfo.project.name === 'desktop') {
+    await point.hover();
+    await expect(page.getByRole('tooltip')).toContainText(end);
+  }
+  await point.click();
+  await expect(page.getByRole('dialog',{name:'상세 점수'})).toBeVisible();
+});

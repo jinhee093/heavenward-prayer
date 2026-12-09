@@ -16,3 +16,15 @@ test('팀은 참여율과 평균 점수 순, 개인은 총점 순으로 공동 �
   assert.deepEqual(rankTeams([c, b, a]).map(x => [x.id, x.rank]), [['a', 1], ['b', 1], ['c', 3]]);
   assert.deepEqual(rankPeople([a, b, c, { ...a, id: 'd' }]).map(x => x.rank), [1, 2, 3, 3]);
 });
+
+test('사용자 지정 기간은 종료일 포함, 날짜가 없는 날도 누적 그래프에 유지한다', async () => {
+  const { customScoreWindow, scoreTrend } = await import('../../src/lib/competition.ts');
+  const range = customScoreWindow('2028-02-28', '2028-03-01', '2028-03-01');
+  assert.deepEqual(range, { start: '2028-02-28', last: '2028-03-01', end: '2028-03-02' });
+  assert.deepEqual(scoreTrend(range, [{ date: '2028-02-28', points: 5 }, { date: '2028-03-01', points: 10 }])
+    .map(({ day, points, total }) => [day, points, total]), [
+      ['2028-02-28', 5, 5], ['2028-02-29', 0, 5], ['2028-03-01', 10, 15],
+    ]);
+  assert.equal(customScoreWindow('2028-03-02', '2028-03-01', '2028-03-01'), null);
+  assert.equal(customScoreWindow('2028-02-30', '2028-03-01', '2028-03-01'), null);
+});

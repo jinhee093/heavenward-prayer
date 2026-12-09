@@ -35,3 +35,36 @@ export function rankTeams(teams: TeamScore[]) {
   return withRanks(teams.filter(team => team.eligible > 0), (a, b) =>
     b.active / b.eligible - a.active / a.eligible || b.points / b.eligible - a.points / a.eligible);
 }
+
+export type DateRange = { start: string; last: string; end: string };
+export type DailyScore = PersonScore & { date: string };
+export type ScoreHistory = {
+  dailyTeams: DailyScore[];
+  dailyMembers: (DailyScore & { teamId: string })[];
+  dailyPeople: (DailyScore & { mission: string })[];
+};
+
+const DAY_MS = 86_400_000;
+export function customScoreWindow(start: string | undefined, last: string | undefined, today: string): DateRange | null {
+  const defaultStart = new Date(Date.parse(today) - 6 * DAY_MS).toISOString().slice(0, 10);
+  const first = start ?? defaultStart;
+  const final = last ?? today;
+  const valid = (day: string) => /^[1-9]\d{3}-\d{2}-\d{2}$/.test(day) && day < '9999-01-01'
+    && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+  if (!valid(first) || !valid(final) || final < first || Date.parse(final) - Date.parse(first) >= 366 * DAY_MS) return null;
+  return { start: first, last: final, end: new Date(Date.parse(final) + DAY_MS).toISOString().slice(0, 10) };
+}
+
+export function scoreTrend(range: DateRange, entries: { date: string; points: number }[]) {
+  const byDate = new Map<string, number>();
+  for (const entry of entries) byDate.set(entry.date, (byDate.get(entry.date) ?? 0) + entry.points);
+  const points = [];
+  let total = 0;
+  for (let time = Date.parse(range.start); time < Date.parse(range.end); time += DAY_MS) {
+    const day = new Date(time).toISOString().slice(0, 10);
+    const earned = byDate.get(day) ?? 0;
+    total += earned;
+    points.push({ day, points: earned, total });
+  }
+  return points;
+}

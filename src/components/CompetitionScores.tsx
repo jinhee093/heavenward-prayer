@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { rankPeople, rankTeams, type PersonScore, type ScoreData } from '../lib/competition';
+import { rankPeople, rankTeams, type PersonScore, type ScoreData, type DateRange, type ScoreHistory } from '../lib/competition';
 
-type Props = { data: ScoreData; title?: string; range: string };
+import ScoreTrend from './ScoreTrend';
+
+type Props = { data: ScoreData & ScoreHistory; title?: string; range: DateRange; live?: boolean };
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
 
 function ScoreRows({ rows }: { rows: (PersonScore & { rank: number; detail?: string })[] }) {
@@ -19,7 +21,8 @@ function ScoreRows({ rows }: { rows: (PersonScore & { rank: number; detail?: str
   </table>;
 }
 
-export default function CompetitionScores({ data, title = '시상 순위와 통계', range }: Props) {
+export default function CompetitionScores({ data, title = '시상 순위와 통계', range, live }: Props) {
+  const rangeLabel = range.start + ' ~ ' + range.last;
   const [teamId, setTeamId] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
@@ -36,7 +39,7 @@ export default function CompetitionScores({ data, title = '시상 순위와 통�
       const { Workbook } = await import('exceljs');
       const workbook = new Workbook();
       const teamSheet = workbook.addWorksheet('팀 순위');
-      teamSheet.addRow(['조회 기간', range]);
+      teamSheet.addRow(['조회 기간', rangeLabel]);
       teamSheet.addRow(['순위', '팀', '인원', '참여 인원', '참여율', '인당 평균', '누적 점수']);
       for (const team of teams) {
         const row = teamSheet.addRow([team.rank, team.name, team.eligible, team.active,
@@ -45,11 +48,11 @@ export default function CompetitionScores({ data, title = '시상 순위와 통�
         row.getCell(6).numFmt = '0.0';
       }
       const personSheet = workbook.addWorksheet('개인 순위');
-      personSheet.addRow(['조회 기간', range]);
+      personSheet.addRow(['조회 기간', rangeLabel]);
       personSheet.addRow(['순위', '닉네임', '누적 점수']);
       people.forEach(person => personSheet.addRow([person.rank, person.name, person.points]));
       const memberSheet = workbook.addWorksheet('팀원 통계');
-      memberSheet.addRow(['조회 기간', range]);
+      memberSheet.addRow(['조회 기간', rangeLabel]);
       memberSheet.addRow(['팀', '팀 내 순위', '닉네임', '누적 점수']);
       rankedMembers.forEach(member => memberSheet.addRow([member.teamName, member.rank, member.name, member.points]));
       for (const sheet of workbook.worksheets) {
@@ -72,12 +75,13 @@ export default function CompetitionScores({ data, title = '시상 순위와 통�
   }
 
   return <section aria-label={title}>
-    <div className="section-heading"><div><h2>{title}</h2><p>{range}</p></div>
+    <div className="section-heading"><div><h2>{title}</h2><p>{rangeLabel}</p></div>
       <button type="button" className="button secondary" disabled={exporting} onClick={download}>
         {exporting ? '엑셀 생성 중' : '엑셀 다운로드'}
       </button>
     </div>
     {exportError && <p role="alert">엑셀 파일을 만들지 못했습니다. 다시 시도해 주세요.</p>}
+    <ScoreTrend range={range} scores={data} history={data} live={live}/>
     <div className="grid">
       <div className="card"><h3>팀 순위</h3><p className="muted">참여율이 높은 순, 참여율이 같으면 인당 평균 점수가 높은 순</p>
         <ScoreRows rows={teams.map(team => ({
