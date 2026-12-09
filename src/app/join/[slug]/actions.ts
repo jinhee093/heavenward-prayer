@@ -11,6 +11,6 @@ export async function quickJoin(form:FormData){
  const client=await supabaseServer();const {data:info}=await client.rpc('qr_join_info',{church_slug:slug,invite_code:code});if(!info)redirect(fail('invite'));
  const {data:user}=await client.auth.getUser();
  if(!user.user){const {error}=await client.auth.signInAnonymously();if(error)redirect(fail('session'));}
- const {error}=await client.rpc('join_with_qr',{church_slug:slug,invite_code:code,chosen_name:nickname,shepherd_id:value(form,'shepherd')||null,missionary_id:value(form,'missionary')||null});
+ const {error}=await client.rpc('join_team_event',{church_slug:slug,invite_code:code,chosen_name:nickname});
  if(error)redirect(fail('join'));redirect(`/church/${slug}`);
 }
