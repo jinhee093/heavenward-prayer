@@ -242,3 +242,18 @@
 .bible-google-map { display: grid; gap: 8px; margin: 10px 0; }
 .bible-google-map iframe { display: block; width: 100%; min-height: 260px; border: 0; border-radius: 10px; }
 .bible-google-map a { justify-self: start; }
+
+.scripture-place-link {
+  display: inline;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 3px;
+  background: #dbeee6;
+  color: #075b53;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.scripture-place-link:hover { background: #c0e6d7; }
+.bible-map[id] { scroll-margin-top: 92px; }

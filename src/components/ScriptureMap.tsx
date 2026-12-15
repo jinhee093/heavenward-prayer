@@ -1,37 +1,19 @@
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useState} from 'react';
 import type {PassageRange} from '../lib/scripture-catalog';
 import {mapGuides,passageBackground,type MapPlace} from '../lib/scripture-geography';
 
-export default function ScriptureMap({range}:{range:PassageRange}) {
+export default function ScriptureMap({range,passageLocations,status,initialPlace,mapId}:{range:PassageRange;passageLocations:MapPlace[];status:'loading'|'ready'|'failed';initialPlace?:MapPlace;mapId:string}) {
   const {book,chapter,first,last}=range;
   const chapterKey=book+':'+chapter;
   const background=passageBackground(range);
-  const [result,setResult]=useState<{key:string;places:MapPlace[];failed?:boolean}>();
   const [guide,setGuide]=useState(-1);
   const [selection,setSelection]=useState({key:'',index:0,zoom:9});
-  useEffect(()=>{
-    const controller=new AbortController();
-    const params=new URLSearchParams({book,chapter:String(chapter)});
-    fetch('/api/scripture-places?'+params,{signal:controller.signal}).then(async response=>{
-      if(!response.ok)throw new Error();
-      const data=await response.json() as {places:MapPlace[]};
-      if(!controller.signal.aborted)setResult({key:chapterKey,places:data.places});
-    }).catch(()=>{if(!controller.signal.aborted)setResult({key:chapterKey,places:[],failed:true});});
-    return ()=>controller.abort();
-  },[book,chapter,chapterKey]);
-
-  const current=result?.key===chapterKey?result:undefined;
-  const direct=current?.places.flatMap(place=>{
-    const verses=place.verses?.filter(verse=>verse>=first&&verse<=last)??[];
-    return verses.length?[{...place,verses}]:[];
-  })??[];
-  const linked=background?.places??[];
-  const contextualPlaces=linked.map(place=>({...place,verses:place.verses??direct.find(item=>item.name===place.name)?.verses}));
-  const places=guide>=0?mapGuides[guide]!.places:[...contextualPlaces,...direct.filter(point=>!linked.some(item=>item.name===point.name))];
+  const places=guide>=0?mapGuides[guide]!.places:passageLocations;
   const key=chapterKey+':'+first+':'+last+':'+guide;
-  const index=selection.key===key?Math.min(selection.index,places.length-1):0;
+  const initialIndex=guide<0&&initialPlace?passageLocations.findIndex(place=>place.lat===initialPlace.lat&&place.lon===initialPlace.lon):-1;
+  const index=selection.key===key?Math.min(selection.index,places.length-1):Math.max(0,initialIndex);
   const zoom=selection.key===key?selection.zoom:(guide===0||(guide<0&&background?.source===mapGuides[0]!.source)?15:9);
   const place=places[index];
   const googleKey=process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY?.trim();
@@ -43,7 +25,7 @@ export default function ScriptureMap({range}:{range:PassageRange}) {
   const source=guide>=0?mapGuides[guide]!.source:background?.source;
   function selectPlace(next:number) {setSelection({key,index:next,zoom});}
 
-  return <section className="scripture-study bible-map" aria-label="Google 지도">
+  return <section id={mapId} className="scripture-study bible-map" aria-label="Google 지도">
     <h3>Google 지도</h3>
     <label className="field">지도 주제<select value={guide} onChange={event=>{setGuide(Number(event.target.value));setSelection({key:'',index:0,zoom:9});}}>
       <option value={-1}>선택한 말씀</option>
@@ -74,7 +56,7 @@ export default function ScriptureMap({range}:{range:PassageRange}) {
         {guide<0&&background&&<p>{background.detail}</p>}
       </div>
 
-    </>:<p role="status">{!current?'본문에 연결된 장소를 찾는 중입니다.':current.failed?'자료를 불러오지 못했습니다. 지도 주제를 선택해 둘러보세요.':'선택한 범위에서 지도에 표시할 수 있는 지명을 찾지 못했습니다. 지도 주제를 선택해 둘러볼 수 있습니다.'}</p>}
+    </>:<p role="status">{status==='loading'?'본문에 연결된 장소를 찾는 중입니다.':status==='failed'?'자료를 불러오지 못했습니다. 지도 주제를 선택해 둘러보세요.':'선택한 범위에서 지도에 표시할 수 있는 지명을 찾지 못했습니다. 지도 주제를 선택해 둘러볼 수 있습니다.'}</p>}
     <p className="bible-map-sources">
       <a href={source??'https://bible.bskorea.or.kr/resources/study/nkt_maps'} target="_blank" rel="noopener noreferrer">대한성서공회 성경지도</a>
       {' · '}지명 자료 <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer">OpenBible.info</a>

@@ -1,6 +1,39 @@
 import type {PassageRange} from './scripture-catalog';
 
 export type MapPlace = {name:string;lat:number;lon:number;verses?:number[];uncertain?:boolean;note?:string};
+const alternateNames:Record<string,string[]> = {
+  '베데스다 못':['베데스다'], 바빌론:['바벨론'], 이집트:['애굽'], 다마스쿠스:['다메섹'],
+  '갈릴리 호수':['갈릴리 바다','디베랴 바다','게네사렛 호수'],
+  요단강:['요단 강','요단'], 몰타:['멜리데'], 니느웨:['니네베'], 수사:['수산'],
+  '시내산':['시내 산'], 에돔:['에서의 땅'], '홍해':['홍해 바다'],
+};
+
+export function passagePlaces(range:PassageRange,chapterPlaces:MapPlace[]) {
+  const linked=passageBackground(range)?.places??[];
+  const direct=chapterPlaces.flatMap(place=>{
+    const verses=place.verses?.filter(verse=>verse>=range.first&&verse<=range.last)??[];
+    return verses.length?[{...place,verses}]:[];
+  });
+  return [
+    ...linked.map(place=>({...place,verses:place.verses??direct.find(item=>item.name===place.name)?.verses})),
+    ...direct.filter(place=>!linked.some(item=>item.name===place.name)),
+  ];
+}
+
+export function findPlaceMentions(text:string,verse:number,places:MapPlace[]) {
+  const names=new Map<string,MapPlace|null>();
+  for(const place of places) {
+    if(!place.verses?.includes(verse))continue;
+    for(const name of [place.name,...(alternateNames[place.name]??[])]) {
+      if(!/[가-힣]/.test(name))continue;
+      names.set(name,names.has(name)?null:place);
+    }
+  }
+  const terms=[...names.keys()].filter(name=>names.get(name)).sort((a,b)=>b.length-a.length);
+  if(!terms.length)return [];
+  const pattern=new RegExp('(?<![가-힣])(?:'+terms.map(name=>name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+  return [...text.matchAll(pattern)].map(match=>({index:match.index,text:match[0],place:names.get(match[0])!}));
+}
 const point=(name:string,lat:number,lon:number,note:string):MapPlace=>({name,lat,lon,note});
 
 const jerusalem=point('예루살렘',31.778,35.235,'요한복음 5장은 예수님이 유대인의 명절에 이곳에 오시는 장면으로 시작합니다.');
