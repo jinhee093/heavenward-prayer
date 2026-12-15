@@ -10,7 +10,8 @@ import {updateProfile,markNotification} from '../actions';
 import CompetitionScores from '@/components/CompetitionScores';
 import HelpButton from '@/components/HelpButton';
 import ScoreDateFilter from '@/components/ScoreDateFilter';
-import BibleMission, { ScriptureReading } from '@/components/BibleMission';
+import BibleMission from '@/components/BibleMission';
+import ScriptureLibrary from '@/components/ScriptureLibrary';
 import AddChurchForm from '@/components/AddChurchForm';
 import OnlineWorship from '@/components/OnlineWorship';
 import WorshipQrForm from '@/components/WorshipQrForm';
@@ -59,7 +60,7 @@ export default async function ChurchPage({params,searchParams}:{params:Promise<{
  <section id="journal"><div className="section-heading"><div><h2>묵상 일지</h2><p>오늘의 기도와 말씀을 통한 묵상을 기록해 보세요.</p></div></div>{query.journal==="score-error"&&<p className="notice" role="alert">일지는 저장됐지만 점수 확인에 실패했습니다.</p>}<form className="card" action={createEntry}><Hidden slug={slug}/><Input label="제목" name="title" required={false}/><div className="field"><label>묵상 내용<textarea name="body" required maxLength={5000}/></label></div><div className="field"><label>사진 (최대 3장)<input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"/></label></div><div className="field"><label>공개 범위<select name="visibility"><option value="private">나만 보기</option><option value="church">교회 공유</option><option value="groups">선택 그룹 공유</option></select></label></div><div className="tags">{myGroups.map(g=><label className="tag" key={g.id}><input type="checkbox" name="groupIds" value={g.id}/>{g.name}</label>)}</div><button className="button">일지 저장</button></form><div style={{marginTop:15}}>{entries.filter(e=>e.author_member_id===member.id).map(entryCard)}</div></section>
  <section id="community"><div className="section-heading"><h2>공동체 피드</h2></div>{entries.filter(e=>e.visibility!=='private'&&e.author_member_id!==member.id).map(entryCard)}{!entries.some(e=>e.visibility!=='private')&&<div className="empty">공개된 일지가 없습니다.</div>}</section>
  <section id="bible"><div className="section-heading"><h2>말씀 읽기</h2></div><div className="card">
- {quiz?<ScriptureReading quiz={quiz}/>:<a className="button" href={bibleUrl} target="_blank" rel="noopener noreferrer">공식 성경 읽기</a>}
+ {quiz?<ScriptureLibrary today={quiz.reference}/>:<a className="button" href={bibleUrl} target="_blank" rel="noopener noreferrer">공식 성경 읽기</a>}
  {quiz&&currentMissions.some(m=>m.verification==='bible_quiz')&&<a className="button" href="#missions">말씀 퀴즈 참여하기</a>}
  </div></section>
  <section id="children"><div className="section-heading"><h2>승인된 자녀</h2></div><div className="card">{recordable.filter(p=>p.child_id).map(p=><div className="mission" key={p.id}>{p.child_profiles?.alias??'자녀'}<a href="#missions" className="button secondary small">미션 기록</a></div>)}{recordable.filter(p=>p.child_id).length===0&&<div className="empty">교회 관리자에게 보호자 연결을 요청해 주세요.</div>}</div></section>

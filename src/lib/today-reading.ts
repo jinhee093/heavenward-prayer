@@ -1,3 +1,5 @@
+import extras from './scripture-questions.json';
+
 export type TodayReading = { id: number; reference: string; summary: string; question: string; choices: string[]; answer: number };
 
 const readings: TodayReading[] = [
@@ -9,9 +11,10 @@ const readings: TodayReading[] = [
     question:'하나님은 두려워하는 이들에게 무엇을 약속하시나요?', choices:['혼자 견디게 두시기','어려움을 숨기라고 하시기','함께하시고 도와주시기'], answer:2 },
 ];
 
-export function todayReading(day: string): TodayReading {
+export function todayReading(day: string) {
   const offset=(Date.parse(day)-Date.parse('2026-12-01'))/86_400_000;
-  return readings[((offset % readings.length) + readings.length) % readings.length] ?? readings[0]!;
+  const reading=readings[((offset % readings.length) + readings.length) % readings.length] ?? readings[0]!;
+  return {...reading,extra:extras[reading.id]??[]};
 }
 
 const verifiedSermons: Record<string,{id:string;title:string}> = {

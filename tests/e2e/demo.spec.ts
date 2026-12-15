@@ -28,10 +28,11 @@ test('말씀 퀴즈가 정답일 때만 인증되고 일반 랭킹은 등수만 
   await page.getByText('말씀 읽기',{exact:true}).locator('xpath=../..').getByRole('button',{name:'참여',exact:true}).click();
   const day = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
   const quiz = todayReading(day);
-  await page.getByLabel(quiz.choices[(quiz.answer+1)%3]!).check();
+  const sets = [quiz,...quiz.extra];
+  for (const [index,question] of sets.entries()) await page.locator('fieldset.quiz-choices').nth(index).getByLabel(question.choices[index===0?(question.answer+1)%3:question.answer]!,{exact:true}).check();
   await page.getByRole('button',{name:'정답 확인'}).click();
   await expect(page.getByRole('alert')).toContainText('다시 말씀을');
-  await page.getByLabel(quiz.choices[quiz.answer]!).check();
+  await page.locator('fieldset.quiz-choices').first().getByLabel(quiz.choices[quiz.answer]!,{exact:true}).check();
   await page.getByRole('button',{name:'정답 확인'}).click();
   await expect(page.getByText('말씀 읽기 인증 완료')).toBeVisible();
   await page.getByRole('button',{name:/하늘 랭킹/}).filter({visible:true}).first().click();

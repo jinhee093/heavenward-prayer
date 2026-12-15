@@ -2,30 +2,22 @@
 
 import { useActionState, useId, useRef, useState } from 'react';
 import { answerScripture, type Quiz, type VerificationState } from '../app/church/actions';
-import { bibleUrl } from '../lib/domain';
-import TodaySermon from './TodaySermon';
+import { ScripturePassage } from './ScriptureLibrary';
 
 export type QuizFields = Omit<Quiz,'id'>;
 const initial: VerificationState = {ok:false,message:''};
 
-export function ScriptureReading({quiz}: {quiz:QuizFields}) {
+export function ScriptureQuestion({quiz,showReading=true}: {quiz:QuizFields;showReading?:boolean}) {
   return <>
-    <h3>오늘의 말씀 · {quiz.reference}</h3>
-    <p>{quiz.summary}</p>
-    <p><a href={bibleUrl} target="_blank" rel="noopener noreferrer">공식 성경에서 본문 읽기</a></p>
-    <TodaySermon key={quiz.reference} reference={quiz.reference}/>
-  </>;
-}
-
-export function ScriptureQuestion({quiz}: {quiz:QuizFields}) {
-  return <>
-    <ScriptureReading quiz={quiz}/>
-    <fieldset className="quiz-choices">
-      <legend>{quiz.question}</legend>
-      {quiz.choices.map((choice,index)=><label key={choice}>
-        <input type="radio" name="choice" value={index} required/>{choice}
+    {showReading&&<ScripturePassage reference={quiz.reference} summary={quiz.summary}/>}
+    <h3>오늘의 말씀 퀴즈 · {quiz.reference}</h3>
+    <p>세 문제를 모두 맞히면 말씀 읽기가 인증됩니다.</p>
+    {[quiz,...quiz.extra].map((item,questionIndex)=><fieldset className="quiz-choices" key={item.question}>
+      <legend>{questionIndex+1}. {item.question}</legend>
+      {item.choices.map((choice,index)=><label key={choice}>
+        <input type="radio" name={'choice'+questionIndex} value={index} required/>{choice}
       </label>)}
-    </fieldset>
+    </fieldset>)}
   </>;
 }
 

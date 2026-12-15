@@ -41,18 +41,18 @@ export async function generateInvite(previous:InviteState,form:FormData):Promise
 export async function updateProfile(form:FormData){const {client,slug,churchId}=await context(form);const {error}=await client.rpc('set_my_ranking_visibility',{cid:churchId,opt_in:form.has('ranking')});if(error)throw new Error('프로필 수정 실패');refresh(slug);}
 export async function markNotification(form:FormData){const {client,slug}=await context(form);const {error}=await client.rpc('mark_notification_read',{nid:field(form,'notificationId')});if(error)throw new Error('알림 처리 실패');refresh(slug);}
 
-export type Quiz = { id: number; reference: string; summary: string; question: string; choices: string[] };
+export type Quiz = { id: number; reference: string; summary: string; question: string; choices: string[]; extra: {question:string;choices:string[]}[] };
 export type VerificationState = { ok: boolean; message: string };
 
 export async function answerScripture(_previous: VerificationState, form: FormData): Promise<VerificationState> {
   const {client,slug}=await context(form);
-  const choice = field(form,'choice');
-  if (!/^[0-2]$/.test(choice)) return {ok:false,message:'정답을 하나 선택해 주세요.'};
-  const {data,error}=await client.rpc('complete_scripture_quiz',{
-    mid:field(form,'missionId'),pid:field(form,'participantId'),quiz_id:Number(field(form,'quizId')),choice:Number(choice),
+  const choices = [0,1,2].map(index=>field(form,'choice'+index));
+  if(choices.some(choice=>!/^[0-2]$/.test(choice))) return {ok:false,message:'세 문제에 모두 답해 주세요.'};
+  const {data,error}=await client.rpc('complete_scripture_quiz_set',{
+    mid:field(form,'missionId'),pid:field(form,'participantId'),quiz_id:Number(field(form,'quizId')),answers:choices.map(Number),
   });
   if(error) return {ok:false,message:'말씀 미션을 기록하지 못했습니다. 참가자와 행사 기간을 확인해 주세요.'};
-  if(!data?.correct) return {ok:false,message:'다시 말씀을 읽고 정답을 골라 주세요.'};
+  if(!data?.correct) return {ok:false,message:'다시 말씀을 읽고 세 문제의 정답을 확인해 주세요.'};
   refresh(slug);
   return {ok:true,message:data.alreadyRecorded?'이미 인증된 미션입니다.':`정답입니다! +${data.points}점`};
 }
