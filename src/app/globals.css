@@ -234,41 +234,11 @@
 
 .scripture-companion { display: grid; align-content: start; gap: 14px; min-width: 0; }
 .bible-map { min-width: 0; }
-.bible-map-canvas {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  aspect-ratio: 5 / 3;
-  border: 1px solid #cadfda;
-  border-radius: 12px;
-  background: #d9eee7;
-}
-.bible-map-tiles { position: absolute; inset: 0; animation: bible-map-arrive 300ms ease-out both; }
-.bible-map-tiles img { position: absolute; max-width: none; display: block; }
-.bible-map-pin {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  transform: translate(-50%,-50%);
-  z-index: 1;
-}
-.bible-map-pin span { display: grid; place-items: center; min-width: 32px; min-height: 32px; border: 2px solid #fff; border-radius: 50%; background: #12685d; font-weight: 800; box-shadow: 0 2px 8px #193f4570; }
-.bible-map-pin[aria-pressed="true"] { z-index: 2; }
-.bible-map-pin[aria-pressed="true"] span { background: #9f530b; animation: bible-map-pin-arrive 420ms ease-out; }
-.bible-map-pin strong { border-radius: 7px; padding: 3px 7px; background: #17372e; font-size: 12px; white-space: nowrap; }
-.bible-map-attribution { position: absolute; right: 0; bottom: 0; z-index: 3; padding: 2px 5px; background: #fff; font-size: 10px; }
 .bible-map-controls { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 12px; }
 .bible-map-controls button { min-height: 36px; min-width: 36px; border: 1px solid #c8dbd5; border-radius: 8px; background: #fff; color: #075b53; padding: 4px 8px; font-size: 13px; }
 .bible-map-controls button:disabled { color: #697b78; background: #f2f6f5; }
 .bible-map-detail small { display: block; color: #526c66; margin-top: 3px; }
 .bible-map-detail p,.bible-map-sources { font-size: 13px; margin: 6px 0; }
-@keyframes bible-map-arrive { from { opacity: .45; transform: scale(1.045); } to { opacity: 1; transform: none; } }
-@keyframes bible-map-pin-arrive { 0% { transform: translateY(-14px); } 70% { transform: translateY(3px); } 100% { transform: translateY(0); } }
 .bible-google-map { display: grid; gap: 8px; margin: 10px 0; }
-.bible-google-map iframe { display: block; width: 100%; min-height: 220px; border: 0; border-radius: 10px; }
+.bible-google-map iframe { display: block; width: 100%; min-height: 260px; border: 0; border-radius: 10px; }
 .bible-google-map a { justify-self: start; }
