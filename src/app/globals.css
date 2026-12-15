@@ -60,3 +60,13 @@
 .scripture-study dd{margin:2px 0 10px}
 .scripture-study ul{padding-left:18px}
 @media(max-width:740px){.scripture-reader{grid-template-columns:minmax(0,1fr)}}
+ 
+.scripture-controls {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) repeat(3, minmax(4rem, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 540px) {
+  .scripture-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

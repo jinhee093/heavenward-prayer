@@ -22,8 +22,11 @@ const studies:Record<string,{background:string;summary:string;notes:[string,stri
 
 export default function ScriptureStudy({reference}:{reference:string}) {
   const study=Object.hasOwn(studies,reference)?studies[reference]:undefined;
-  if(!study)return null;
   const root='https://bible.bskorea.or.kr/resources/study';
+  if(!study)return <aside className="scripture-study" aria-label="성경 탐구자료">
+    <h3>본문 이해하기</h3>
+    <a href={root} target="_blank" rel="noopener noreferrer">대한성서공회 성경탐구자료</a>
+  </aside>;
   return <aside className="scripture-study" aria-label="성경 배경과 주석">
     <h3>본문 이해하기</h3>
     <h4>시대와 장소</h4><p>{study.background}</p>

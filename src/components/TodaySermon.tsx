@@ -3,13 +3,13 @@
 import {useState} from 'react';
 import {sermonForPassage} from '../lib/today-reading';
 
-export default function TodaySermon({reference}:{reference:string}) {
-  const sermon=sermonForPassage(reference);
+export default function TodaySermon({reference,matched}:{reference:string;matched?:{id:string;title:string}}) {
+  const sermon=matched??sermonForPassage(reference);
   const [playing,setPlaying]=useState(false);
   if(!sermon)return null;
   const official='https://www.youtube.com/watch?v='+sermon.id;
   return <div className="today-sermon">
-    <strong>명성비전교회 · 같은 본문 설교</strong>
+    <strong>명성비전교회 · 관련 본문 설교</strong>
     <p>{sermon.title}</p>
     {playing?<iframe src={'https://www.youtube-nocookie.com/embed/'+sermon.id+'?autoplay=1'} title={sermon.title}
       allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:

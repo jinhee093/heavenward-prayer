@@ -1,10 +1,12 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import passages from '../lib/scripture-passages.json';
 import {bibleUrl} from '../lib/domain';
 import TodaySermon from './TodaySermon';
 import ScriptureStudy from './ScriptureStudy';
+import {books,bookByCode,overlaps,parsePassage,passageSource,type PassageRange,type Verse} from '../lib/scripture-catalog';
+import type {Sermon} from '../lib/church-sermons';
 
 export function ScripturePassage({reference,summary}:{reference:string;summary?:string}) {
   const passage=passages.find(item=>item.reference===reference);
@@ -19,16 +21,84 @@ export function ScripturePassage({reference,summary}:{reference:string;summary?:
 }
 
 export default function ScriptureLibrary({today}:{today:string}) {
-  const [selection,setSelection]=useState('');
-  const reference=passages.find(item=>item.reference===selection)?.reference
-    ?? passages.find(item=>item.reference===today)?.reference ?? passages[0]?.reference;
-  if(!reference)return null;
+  const todayRange=parsePassage(today);
+  const [range,setRange]=useState<PassageRange>(()=>todayRange??{book:'GEN',chapter:1,first:1,last:31});
+  const {book,chapter,first,last}=range;
+  const selectedBook=bookByCode(book)!;
+  const verseCount=selectedBook.chapters[chapter-1]!;
+  const source=passageSource(book,chapter);
+  const reference=selectedBook.name+' '+chapter+':'+first+(last===first?'':'–'+last);
+  const study=passages.find(item=>{
+    const studyRange=parsePassage(item.reference);
+    return studyRange&&overlaps(studyRange,range);
+  });
+  const localPassage=study?.reference===reference?study:undefined;
+  const [result,setResult]=useState<{key:string;verses?:Verse[]}>();
+  const [matched,setMatched]=useState<{key:string;sermon:Sermon}>();
+  const [retry,setRetry]=useState(0);
+  const query=new URLSearchParams({book,chapter:String(chapter),first:String(first),last:String(last)}).toString();
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    const endpoint='/api/scripture?'+query;
+    if(!localPassage) {
+      fetch(endpoint,{signal:controller.signal})
+        .then(async response=>{
+          if(!response.ok)throw new Error();
+          const data=await response.json() as {verses:Verse[]};
+          if(!controller.signal.aborted)setResult({key:query,verses:data.verses});
+        })
+        .catch(()=>{if(!controller.signal.aborted)setResult({key:query});});
+    }
+    if(!study) {
+      fetch(endpoint+'&part=sermon',{signal:controller.signal})
+        .then(async response=>{
+          if(!response.ok)return;
+          const data=await response.json() as {sermon?:Sermon};
+          if(data.sermon&&!controller.signal.aborted)setMatched({key:query,sermon:data.sermon});
+        }).catch(()=>{});
+    }
+    return ()=>controller.abort();
+  },[query,localPassage,study,retry]);
+
+  const current=result?.key===query?result:undefined;
+  const verses=localPassage?.verses??current?.verses;
+  const sermon=matched?.key===query?matched.sermon:undefined;
+  const numbers=(start:number,end:number)=>Array.from({length:end-start+1},(_,index)=>start+index)
+    .map(value=><option key={value} value={value}>{value}</option>);
+  function selectChapter(code:string,number:number) {
+    const count=bookByCode(code)?.chapters[number-1];
+    if(count)setRange({book:code,chapter:number,first:1,last:count});
+  }
+
   return <>
-    <div className="field">
-      <label>성경 구절 선택<select value={reference} onChange={event=>setSelection(event.target.value)}>
-        {passages.map(item=><option key={item.reference} value={item.reference}>{item.reference}{item.reference===today?' · 오늘의 말씀':''}</option>)}
+    <div className="scripture-controls">
+      <label className="field">성경 책<select value={book} onChange={event=>selectChapter(event.target.value,1)}>
+        <optgroup label="구약">{books.slice(0,39).map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</optgroup>
+        <optgroup label="신약">{books.slice(39).map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</optgroup>
       </select></label>
+      <label className="field">장<select value={chapter} onChange={event=>selectChapter(book,Number(event.target.value))}>{numbers(1,selectedBook.chapters.length)}</select></label>
+      <label className="field">시작 절<select value={first} onChange={event=>{
+        const value=Number(event.target.value);
+        setRange({...range,first:value,last:Math.max(value,last)});
+      }}>{numbers(1,verseCount)}</select></label>
+      <label className="field">끝 절<select value={last} onChange={event=>setRange({...range,last:Number(event.target.value)})}>{numbers(first,verseCount)}</select></label>
     </div>
-    <div className="scripture-reader"><div><ScripturePassage reference={reference}/></div><ScriptureStudy reference={reference}/></div>
+    {todayRange&&<button type="button" className="btn secondary" onClick={()=>setRange(todayRange)}>오늘의 말씀으로 돌아가기</button>}
+    <div className="scripture-reader">
+      <div>
+        <h3>{reference}</h3>
+        {verses?<blockquote className="verse" style={{margin:'12px 0'}}>
+          {verses.map(verse=><p key={verse.number}><sup>{verse.number}</sup> {verse.text}</p>)}
+          <cite><a href={source+'#V'+first} target="_blank" rel="noopener noreferrer">한국어 성경 1910년판 · eBible.org</a></cite>
+        </blockquote>:current?<div role="alert">
+          <p>본문을 불러오지 못했습니다.</p>
+          <button type="button" onClick={()=>{setResult(undefined);setRetry(value=>value+1);}}>다시 시도</button>
+          {' '}<a href={source+'#V'+first} target="_blank" rel="noopener noreferrer">공개 성경 원문에서 읽기</a>
+        </div>:<p role="status">본문을 불러오는 중입니다.</p>}
+        <TodaySermon key={query+(sermon?.id??'')} reference={study?.reference??reference} matched={sermon}/>
+      </div>
+      <ScriptureStudy reference={study?.reference??reference}/>
+    </div>
   </>;
 }
