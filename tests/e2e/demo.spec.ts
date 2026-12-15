@@ -1,5 +1,18 @@
 import { test,expect } from '@playwright/test';
 import { todayReading } from '../../src/lib/today-reading';
+test('모바일 홈 바로가기와 하단 탭으로 이동한다', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  const shortcuts=page.getByRole('navigation',{name:'홈 바로가기'});
+  const tabs=page.getByRole('navigation',{name:'주 메뉴'});
+  await expect(tabs.getByRole('button')).toHaveCount(5);
+  await expect(tabs.getByRole('button',{name:'홈',exact:true})).toHaveAttribute('aria-current','page');
+  await shortcuts.getByRole('button',{name:/말씀 읽기/}).click();
+  await expect(page.getByRole('combobox',{name:'성경 책'})).toBeVisible();
+  await tabs.getByRole('button',{name:'미션',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'오늘의 참여'})).toBeVisible();
+  await tabs.getByRole('button',{name:'홈',exact:true}).click();
+  await expect(shortcuts).toBeVisible();
+});
 test.beforeEach(async({page})=>{await page.goto('/');await page.getByLabel('닉네임',{exact:true}).fill('가상 성도');await expect(page.getByLabel('소속 목장')).toHaveCount(0);await expect(page.getByLabel('소속 선교회')).toHaveCount(0);await page.getByRole('button',{name:'바로 참여하기'}).click();});
 test('체험 화면의 핵심 기능과 반응형 이동',async({page})=>{await expect(page.getByText('체험 모드 · 가상 데이터')).toBeVisible();await page.getByRole('button',{name:'오늘의 미션 시작'}).click();await expect(page.getByText('오늘의 참여')).toBeVisible();await page.getByRole('button',{name:'참여',exact:true}).first().click();await expect(page.getByRole('button',{name:'완료 ✓'})).toBeVisible();await page.getByRole('button',{name:/랭킹/}).filter({visible:true}).first().click();await expect(page.getByRole('region',{name:'하늘 랭킹'})).toBeVisible();});
 test('기도 일지 추천은 공식 성경 참조를 제공',async({page})=>{await page.getByRole('button',{name:/묵상 일지/}).filter({visible:true}).first().click();await page.getByRole('button',{name:'새 일지 작성'}).click();await page.getByLabel('묵상 내용').fill('진로가 걱정되어 평안을 위해 기도합니다');await page.getByRole('button',{name:'✦ 관련 말씀 추천'}).click();await expect(page.getByText('빌립보서 4:6–7')).toBeVisible();await expect(page.getByRole('link',{name:'성경 자세히 보기'})).toHaveAttribute('href','https://bible.bskorea.or.kr/');});
