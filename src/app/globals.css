@@ -43,3 +43,9 @@
 .today-sermon{margin:14px 0;padding:14px;background:#eff4ff;border-radius:10px}
 .today-sermon iframe{display:block;border:0;width:100%;aspect-ratio:16/9;border-radius:8px}
 .mobile-nav a{flex:1;text-align:center;color:#68778a;font-size:11px;min-width:0;min-height:48px;padding:4px;border-radius:10px}
+
+.score-compare{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.score-compare fieldset{display:flex;flex-wrap:wrap;gap:6px 14px;border:1px solid #dbe4f4;border-radius:10px;padding:6px 10px}
+.score-compare label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.score-compare input{width:auto}
+.score-key{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}

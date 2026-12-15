@@ -40,3 +40,12 @@ test('말씀 퀴즈가 정답일 때만 인증되고 일반 랭킹은 등수만 
   await expect(page.getByRole('button',{name:'엑셀 다운로드'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'누적 점수 추이'})).toHaveCount(0);
 });
+
+test('관리자 그래프에서 팀과 개인을 한 축에 함께 선택한다', async ({page}) => {
+  await page.getByRole('button',{name:/관리자/}).filter({visible:true}).first().click();
+  const trend=page.getByRole('region',{name:'누적 점수 추이'});
+  await trend.getByRole('checkbox',{name:'전체',exact:true}).check();
+  await expect(trend.locator('svg polyline')).toHaveCount(5);
+  await trend.getByRole('checkbox',{name:'소망팀',exact:true}).uncheck();
+  await expect(trend.locator('svg polyline')).toHaveCount(4);
+});
