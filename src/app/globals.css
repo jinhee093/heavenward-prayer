@@ -269,3 +269,6 @@
 .bible-map-detail p,.bible-map-sources { font-size: 13px; margin: 6px 0; }
 @keyframes bible-map-arrive { from { opacity: .45; transform: scale(1.045); } to { opacity: 1; transform: none; } }
 @keyframes bible-map-pin-arrive { 0% { transform: translateY(-14px); } 70% { transform: translateY(3px); } 100% { transform: translateY(0); } }
+.bible-google-map { display: grid; gap: 8px; margin: 10px 0; }
+.bible-google-map iframe { display: block; width: 100%; min-height: 220px; border: 0; border-radius: 10px; }
+.bible-google-map a { justify-self: start; }

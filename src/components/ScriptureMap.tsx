@@ -68,6 +68,12 @@ export default function ScriptureMap({range}:{range:PassageRange}) {
   const index=selection.key===key?Math.min(selection.index,places.length-1):0;
   const zoom=selection.key===key?selection.zoom:(guide===0||(guide<0&&background?.source===mapGuides[0]!.source)?15:9);
   const place=places[index];
+  const googleKey=process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY?.trim();
+  const coordinates=place?place.lat+','+place.lon:undefined;
+  const googleLink=coordinates?'https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:coordinates}):undefined;
+  const googleEmbed=coordinates&&googleKey?'https://www.google.com/maps/embed/v1/view?'+new URLSearchParams({
+    key:googleKey,center:coordinates,zoom:String(zoom),language:'ko',
+  }):undefined;
   const source=guide>=0?mapGuides[guide]!.source:background?.source;
   function selectPlace(next:number) {setSelection({key,index:next,zoom});}
 
@@ -93,6 +99,13 @@ export default function ScriptureMap({range}:{range:PassageRange}) {
         {place.note&&<p>{place.note}</p>}
         {place.uncertain&&<p>여러 위치가 제안된 지명입니다. 지도에는 후보 한 곳을 표시합니다.</p>}
         {guide<0&&background&&<p>{background.detail}</p>}
+      </div>
+      <div className="bible-google-map">
+        {googleEmbed&&<iframe src={googleEmbed} title={place.name+' Google 지도'} loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>}
+        {googleLink&&<a className="button secondary small" href={googleLink} target="_blank" rel="noopener noreferrer">
+          {place.name} · Google 지도에서 보기
+        </a>}
       </div>
     </>:<p role="status">{!current?'본문에 연결된 장소를 찾는 중입니다.':current.failed?'자료를 불러오지 못했습니다. 지도 주제를 선택해 둘러보세요.':'선택한 범위에서 지도에 표시할 수 있는 지명을 찾지 못했습니다. 지도 주제를 선택해 둘러볼 수 있습니다.'}</p>}
     <p className="bible-map-sources">
