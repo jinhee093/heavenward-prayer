@@ -5,6 +5,7 @@ import passages from '../lib/scripture-passages.json';
 import {bibleUrl} from '../lib/domain';
 import TodaySermon from './TodaySermon';
 import ScriptureStudy from './ScriptureStudy';
+import ScriptureMap from './ScriptureMap';
 import {books,bookByCode,overlaps,parsePassage,passageSource,type PassageRange,type Verse} from '../lib/scripture-catalog';
 import type {Sermon} from '../lib/church-sermons';
 
@@ -98,7 +99,10 @@ export default function ScriptureLibrary({today}:{today:string}) {
         </div>:<p role="status">본문을 불러오는 중입니다.</p>}
         <TodaySermon key={query+(sermon?.id??'')} reference={study?.reference??reference} matched={sermon}/>
       </div>
-      <ScriptureStudy reference={study?.reference??reference}/>
+      <div className="scripture-companion">
+        <ScriptureMap key={query} range={range}/>
+        <ScriptureStudy reference={study?.reference??reference}/>
+      </div>
     </div>
   </>;
 }
