@@ -136,6 +136,33 @@
 .prayer-shell .hero p { color: #e2f4ef; }
 .church-content :is(section,#admin-scores) { scroll-margin-top: 18px; }
 
+@supports selector(section:has(:target)) {
+  .church-content:not(:has(> section:target, > section :target)) > section:not(#overview),
+  .church-content:has(> section:target, > section :target) > section:not(:target):not(:has(:target)) {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) {
+  .church-shell .header { position: sticky; top: 0; z-index: 21; }
+  .church-content :is(section,#admin-scores) { scroll-margin-top: 96px; }
+  .church-shell .sidebar .nav a { justify-content: flex-start; }
+  .church-shell:not(:has(.church-content :target)) .sidebar a[href="#overview"],
+  .church-shell:has(#overview:target) .sidebar a[href="#overview"],
+  .church-shell:has(#missions:target) .sidebar a[href="#missions"],
+  .church-shell:has(#rankings:target) .sidebar a[href="#rankings"],
+  .church-shell:has(#journal:target) .sidebar a[href="#journal"],
+  .church-shell:has(#community:target) .sidebar a[href="#community"],
+  .church-shell:has(#bible:target) .sidebar a[href="#bible"],
+  .church-shell:has(#children:target) .sidebar a[href="#children"],
+  .church-shell:has(:is(#admin,#admin-scores):target) .sidebar a[href="#admin"],
+  .church-shell:has(:is(#settings,#notifications):target) .sidebar a[href="#settings"] {
+    background: #e9f6f1;
+    border-color: #cce8e0;
+    color: #075b53;
+  }
+}
+
 @media (max-width: 900px) {
   .prayer-shell .header {
     position: sticky;
@@ -199,12 +226,6 @@
     font-weight: 800;
   }
   .church-content :is(section,#admin-scores) { scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
-  @supports selector(section:has(:target)) {
-    .church-content:not(:has(> section:target, > section :target)) > section:not(#overview),
-    .church-content:has(> section:target, > section :target) > section:not(:target):not(:has(:target)) {
-      display: none;
-    }
-  }
   .prayer-shell .mission { flex-wrap: wrap; }
   .prayer-shell .mission-info { flex-basis: 42%; }
   .prayer-shell .mission :is(form,details) { max-width: 100%; }
