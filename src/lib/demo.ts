@@ -6,8 +6,9 @@ export const demoMissions:Mission[]=[
  {id:'attendance',title:'오늘의 출석',description:'오늘도 함께 기도의 자리에 나아가요.',icon:'✓',points:10,approval:false,completed:false,status:null},
  {id:'prayer',title:'하루 기도',description:'잠시 멈추고 하나님께 마음을 전해요.',icon:'✦',points:5,approval:false,completed:false,status:null},
  {id:'bible',title:'말씀 읽기',description:'오늘의 성경 말씀을 묵상해요.',icon:'▤',points:5,approval:false,completed:false,status:null},
- {id:'journal',title:'기도 일지',description:'감사와 기도의 마음을 기록해요.',icon:'✎',points:5,approval:false,completed:false,status:null},
- {id:'service',title:'특별 예배 참여',description:'예배에 함께 참여한 마음을 남겨요.',icon:'♧',points:10,approval:true,completed:false,status:null},
+ {id:'journal',title:'묵상 일지',description:'감사와 기도의 마음을 기록해요.',icon:'✎',points:20,approval:false,completed:false,status:null},
+ {id:'service-qr',title:'현장 예배 참여',description:'예배당의 QR을 스캔하면 인증됩니다.',icon:'♧',points:20,approval:false,completed:false,status:null},
+ {id:'service-online',title:'온라인 예배 참여',description:'온라인으로 예배를 드린 뒤 참여를 기록하세요.',icon:'▷',points:10,approval:false,completed:false,status:null},
 ];
 export const demoPeople:Person[]=[{id:'me',name:'은혜의 걸음',child:false,groups:[],points:0,rankOptIn:true},{id:'child1',name:'하늘이',child:true,groups:['아동부'],points:25,rankOptIn:false},{id:'p2',name:'믿음의 씨앗',child:false,groups:['은혜팀'],points:95,rankOptIn:true},{id:'p3',name:'빛의 여정',child:false,groups:['소망팀'],points:80,rankOptIn:true},{id:'p4',name:'평안한 마음',child:false,groups:['소망팀'],points:65,rankOptIn:true}];
 // 아래 인원과 점수는 조직별 화면을 확인하기 위한 가상 수치이며 실제 교회 통계가 아니다.
